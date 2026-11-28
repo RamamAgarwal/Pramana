@@ -6,8 +6,12 @@ import Tutor from './pages/Tutor.jsx'
 import Practice from './pages/Practice.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Evaluation from './pages/Evaluation.jsx'
+import Guru from './pages/Guru.jsx'
+import Teacher from './pages/Teacher.jsx'
 
 const PAGES = [
+  ['guru', 'Guru', 'Voice lesson that diagnoses thinking'],
+  ['teacher', 'Teacher Studio', 'Class misconceptions and gaps'],
   ['library', 'Library', 'Sources and ingestion'],
   ['tutor', 'Tutor', 'Source-grounded chat'],
   ['practice', 'Practice', 'Quizzes and mock exams'],
@@ -57,7 +61,7 @@ function Onboarding({ onDone, onCancel, existing }) {
 }
 
 export default function App() {
-  const [page, setPage] = useState('library')
+  const [page, setPage] = useState('guru')
   const [students, setStudents] = useState([])
   const [student, setStudent] = useState(null)
   const [status, setStatus] = useState(null)
@@ -85,18 +89,18 @@ export default function App() {
     setStudents((list) => (isNew ? [...list, s] : list.map((x) => (x.id === s.id ? s : x))))
     setStudent(s)
     setModal(null)
-    if (isNew && status?.kb.concepts) startPractice({ mode: 'diagnostic' })
+    if (isNew && status?.kb.concepts && page !== 'guru') startPractice({ mode: 'diagnostic' })
   }
 
   const ctx = { student, status, openSource, startPractice, refreshStatus, setPage }
-  const needsStudent = page !== 'library' && page !== 'evaluation' && !student
+  const needsStudent = !['library', 'evaluation', 'teacher'].includes(page) && !student
 
   return (
     <div className={`shell ${viewer ? 'with-viewer' : ''}`}>
       <nav className="sidebar">
         <div className="brand">
           <div className="brand-mark">प्र</div>
-          <div><b>Pramana</b><small>proves every claim</small></div>
+          <div><b>Pramāṇa Guru</b><small>understands how you think</small></div>
         </div>
         {PAGES.map(([id, label, hint]) => (
           <button key={id} className={`nav ${page === id ? 'active' : ''}`} onClick={() => setPage(id)}>
@@ -127,6 +131,8 @@ export default function App() {
           </div>
         ) : (
           <>
+            {page === 'guru' && <Guru {...ctx} />}
+            {page === 'teacher' && <Teacher {...ctx} />}
             {page === 'library' && <Library {...ctx} />}
             {page === 'tutor' && <Tutor {...ctx} />}
             {page === 'practice' && <Practice {...ctx} intent={practiceIntent} clearIntent={() => setPracticeIntent(null)} />}

@@ -336,6 +336,13 @@ def schedule(student_id: str, minutes_per_day: int = 45):
     return extras.study_schedule(db, student_id, minutes_per_day)
 
 
+# --------------------------------------------------------------------------- Pramana Guru (voice-first Socratic maths)
+
+from .guru.routes import router as guru_router  # noqa: E402
+
+app.include_router(guru_router)
+
+
 # --------------------------------------------------------------------------- evaluation results
 
 @app.get("/api/eval")

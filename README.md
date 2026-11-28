@@ -14,6 +14,38 @@ exams, and keeps a **learner model** of what each student knows.
 
 ---
 
+## Pramāṇa Guru: an AI teacher that understands how you think
+
+**New:** a voice-first Socratic maths teacher (Class 7–9 fractions, percentages and linear equations) and a
+Teacher Intelligence Studio, built on the same engine. Full blueprint: [docs/GURU.md](docs/GURU.md).
+
+| | |
+|---|---|
+| **Talk, don't type** | Speak in English, Hindi or Hinglish ("Guruji, mujhe fractions samjhao"). Interrupt Guru by speaking; ask it to repeat, simplify, give a hint, or "explain this using a cricket example" |
+| **Evaluates reasoning, not just answers** | "I think it's 25 because 25 divided by 200…" is read as a *step*, not only a wrong number |
+| **Never diagnoses from one answer** | 21 misconceptions written as executable buggy rules. A match is only a hypothesis; Guru asks a follow-up built so that the rule and the truth disagree before it confirms anything |
+| **Slip ≠ misconception ≠ misheard** | Arithmetic slips and "fifteen/fifty" recogniser confusions are recognised and handled separately ("Did you say 15 or 50?") |
+| **Local contexts** | The same numbers retold as cricket overs, a sabzi market, a farm or a kitchen |
+| **Grounded** | Upload a chapter (e.g. NCERT); Guru quotes it with the page, and labels everything else "illustrative example" |
+| **Remembers** | A fraction misconception from three weeks ago triggers "let's quickly revisit…" before algebra |
+| **Teacher Studio** | "Which concepts are most students struggling with?" answered from recorded evidence; misconceptions with students' own words; prerequisite gaps; groups; heat map; differentiated practice and oral tests with computed keys |
+
+**Measured** (`python eval/guru_benchmark.py`, 206 simulated students, synthetic data):
+
+| | Guru | Naive one-shot grader |
+|---|---|---|
+| Precision of diagnoses | **1.00** | 0.88 |
+| Recall | 0.93 | 0.96 |
+| Students without a misconception wrongly labelled (clean / noisy speech) | **0 % / 0 %** | 7.5 % / 20 % |
+| Spoken-answer reading (34 utterances, EN / Hinglish / Devanagari / code-mixed) | 34/34 | – |
+
+![Guru benchmark](eval/results/guru_benchmark.png)
+
+**Try it with no API key:** start the server (§15), open the **Guru** page and press the microphone (Chrome or
+Edge), or open **Teacher Studio** and press *Load a demo class (simulated students)*.
+
+---
+
 ## Contents
 
 1. [The idea in one paragraph](#1-the-idea-in-one-paragraph)
@@ -1462,6 +1494,19 @@ Pramana/
 │       ├── verify.py             verification gate, grading, number parsing
 │       ├── sandbox.py            AST-screened execution of checking code
 │       └── report.py             answer handling and reports
+│   └── guru/                     Pramāṇa Guru (see docs/GURU.md)
+│       ├── curriculum.py         Class 7-9 maths concept graph
+│       ├── spoken.py             numbers, fractions and steps from EN / HI / Hinglish speech
+│       ├── problems.py           problems with computed keys, discriminating follow-ups, hints
+│       ├── misconceptions.py     21 executable buggy rules with remedies and activities
+│       ├── diagnosis.py          misconception vs slip vs mishearing; Bayesian hypotheses
+│       ├── contexts.py           cricket, market, farm, kitchen stories and analogies
+│       ├── session.py            the Socratic lesson state machine, number-lock
+│       ├── grounding.py          quote-locked textbook lane for teacher-uploaded chapters
+│       ├── memory.py             misconception profile, transcripts, alerts, revisits
+│       ├── teacher.py            class analytics and spoken questions about the class
+│       ├── simulate.py           simulated students for evaluation and the demo class
+│       └── routes.py             /api/guru endpoints
 ├── frontend/
 │   ├── index.html, vite.config.js, package.json
 │   └── src/
